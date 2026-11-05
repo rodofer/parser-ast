@@ -10,6 +10,14 @@ def test_ejemplo_valido():
     revisar_nodos(arbol)  # no debe lanzar excepción
 
 
+def test_comparaciones_ampliadas_permitidas():
+    codigo = """i = 1
+while i <= 3:
+    i += 1
+"""
+    revisar_nodos(generar_arbol(codigo)) # no debe lanzar excepción
+
+
 def test_operador_no_permitido():
     codigo = """contador = 0
 suma //= contador

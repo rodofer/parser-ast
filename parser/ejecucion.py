@@ -3,6 +3,11 @@ import operator
 
 COMPARACIONES = {
     ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.Gt: operator.gt,
+    ast.GtE: operator.ge,
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
 }
 
 OPERACIONES = {

@@ -42,6 +42,21 @@ def test_comparacion_verdadera_y_falsa():
     assert evaluar_expresion(nodo, {'contador': 3}) is False
 
 
+@pytest.mark.parametrize('expresion, memoria, esperado', [
+    ('x <= 3', {'x': 3}, True),
+    ('x <= 3', {'x': 4}, False),
+    ('x > 0', {'x': 1}, True),
+    ('x > 0', {'x': 0}, False),
+    ('x >= 2', {'x': 2}, True),
+    ('x >= 2', {'x': 1}, False),
+    ('x == 6', {'x': 6}, True),
+    ('x != 6', {'x': 6}, False),
+])
+def test_comparaciones_admitidas(expresion, memoria, esperado):
+    nodo = ast.parse(expresion, mode='eval').body
+    assert evaluar_expresion(nodo, memoria) is esperado
+
+
 def test_asignacion_compuesta_usa_valor_anterior():
     memoria = {'contador': 4}
     pasos = []

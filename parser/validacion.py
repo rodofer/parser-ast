@@ -10,6 +10,11 @@ NODOS_PERMITIDOS = (
     ast.Compare,
     ast.Load,
     ast.Lt,
+    ast.LtE,
+    ast.Gt,
+    ast.GtE,
+    ast.Eq,
+    ast.NotEq,
     ast.AugAssign,
     ast.Add,
 )
