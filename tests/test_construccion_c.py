@@ -23,7 +23,7 @@ def test_fragmento_conserva_lineas():
 
 def test_programa_completo_con_include_conserva_lineas():
     codigo = (
-        "#includee <stdio.h>\n"
+        "#include <stdio.h>\n"
         "int main(void) {\n"
         "    int contador = 0;\n"
         "    while (contador < 3) {\n"
