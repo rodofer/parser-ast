@@ -18,6 +18,16 @@ while i <= 3:
     revisar_nodos(generar_arbol(codigo)) # no debe lanzar excepción
 
 
+def test_operadores_ampliados_permitidos():
+    codigo = """n = 4
+f = 1
+while n > 1:
+    f *= n
+    n -= 1
+"""
+    revisar_nodos(generar_arbol(codigo)) # no debe lanzar excepción
+
+
 def test_operador_no_permitido():
     codigo = """contador = 0
 suma //= contador

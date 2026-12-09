@@ -12,6 +12,8 @@ COMPARACIONES = {
 
 OPERACIONES = {
     ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
 }
 
 MAX_ITERACIONES = 1000

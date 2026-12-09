@@ -67,6 +67,19 @@ def test_asignacion_compuesta_usa_valor_anterior():
     assert pasos[0]['valor_nuevo'] == 5
 
 
+@pytest.mark.parametrize('instruccion, anterior, nuevo', [
+    ('x -= 1', 4, 3),
+    ('x *= 3', 4, 12),
+])
+def test_asignaciones_compuestas_admitidas(instruccion, anterior, nuevo):
+    memoria = {'x': anterior}
+    pasos = []
+    ejecutar_instruccion(ast.parse(instruccion).body[0], memoria, pasos)
+    assert memoria == {'x': nuevo}
+    assert pasos[0]['valor_anterior'] == anterior
+    assert pasos[0]['valor_nuevo'] == nuevo
+
+
 def test_ciclo_en_limite_termina():
     codigo = f"""x = 0
 while x < {MAX_ITERACIONES}:

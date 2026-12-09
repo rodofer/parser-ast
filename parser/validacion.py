@@ -17,6 +17,8 @@ NODOS_PERMITIDOS = (
     ast.NotEq,
     ast.AugAssign,
     ast.Add,
+    ast.Sub,
+    ast.Mult,
 )
 
 
