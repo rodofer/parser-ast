@@ -1,5 +1,7 @@
 import ast
 
+from parser.errores import NodoNoPermitidoError
+
 NODOS_PERMITIDOS = (
     ast.Module,
     ast.Assign,
@@ -20,10 +22,6 @@ NODOS_PERMITIDOS = (
     ast.Sub,
     ast.Mult,
 )
-
-
-class NodoNoPermitidoError(Exception):
-    pass
 
 
 def revisar_reglas(nodo):
