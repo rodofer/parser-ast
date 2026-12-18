@@ -3,6 +3,10 @@ from pycparser import c_ast
 from parser.errores import NodoNoPermitidoError
 
 
+ASIGNACIONES = ('=', '+=', '-=', '*=')
+INCREMENTOS = ('p++', 'p--', '++', '--')
+
+
 def revisar(arbol: c_ast.FileAST):
     """Comprueba que el programa use solo el subconjunto de C admitido."""
     for instruccion in _cuerpo_de_main(arbol):
@@ -18,6 +22,10 @@ def _revisar_instruccion(nodo):
     match nodo:
         case c_ast.Decl():
             _revisar_declaracion(nodo)
+        case c_ast.Assignment(op=op, lvalue=c_ast.ID()) if op in ASIGNACIONES:
+            _revisar_expresion(nodo.rvalue)
+        case c_ast.UnaryOp(op=op, expr=c_ast.ID()) if op in INCREMENTOS:
+            return
         case _:
             _no_permitido(nodo)
 
