@@ -15,8 +15,22 @@ def revisar(arbol: c_ast.FileAST):
 
 
 def _cuerpo_de_main(arbol):
-    funcion = arbol.ext[0]
-    return funcion.body.block_items or []
+    for nodo in arbol.ext:
+        if not (isinstance(nodo, c_ast.FuncDef) and nodo.decl.name == 'main'):
+            raise NodoNoPermitidoError(
+                f'Solo se admite la función main, sin otras funciones ni variables fuera de ella (línea {nodo.coord.line}).'
+            )
+    if len(arbol.ext) != 1:
+        raise NodoNoPermitidoError('El programa debe tener una sola función main.')
+    instrucciones = arbol.ext[0].body.block_items or []
+    if instrucciones and _es_return_cero(instrucciones[-1]):
+        instrucciones = instrucciones[:-1]
+    return instrucciones
+
+
+def _es_return_cero(nodo):
+    return isinstance(nodo, c_ast.Return) and nodo.expr is not None and \
+    isinstance(nodo.expr, c_ast.Constant) and nodo.expr.value == '0'
 
 
 def _revisar_instruccion(nodo, dentro_de_ciclo=False):
