@@ -193,3 +193,44 @@ def test_variable_global():
             "    return 0;\n"
             "}\n"
         ))
+
+
+@pytest.mark.parametrize('codigo, linea', [
+    (
+        "int x = 0;\n"
+        "y = 1;\n",
+        'línea 2'
+    ),
+    (
+        "int x = 0;\n"
+        "x = y;\n",
+        'línea 2'
+    ),
+    (
+        "int x = 0;\n"
+        "y++;\n",
+        'línea 2'
+    ),
+    (
+        "int x = 0;\n"
+        "while (y < 3) {\n"
+        "    x++;\n"
+        "}\n",
+        'línea 2'
+    ),
+    (
+        "int x = x;\n",
+        'línea 1'
+    ),
+])
+def test_variable_no_declarada(codigo, linea):
+    with pytest.raises(NodoNoPermitidoError, match=f'{linea}.*no está declarada'):
+        revisar(generar_arbol(codigo))
+
+
+def test_variable_declarada_dos_veces():
+    with pytest.raises(NodoNoPermitidoError, match='línea 2'):
+        revisar(generar_arbol(
+            "int x = 0;\n"
+            "int x = 1;\n"
+        ))
