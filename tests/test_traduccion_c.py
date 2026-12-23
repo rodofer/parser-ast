@@ -40,3 +40,17 @@ def test_asignaciones():
 def test_constantes_enteras(constante, valor):
     memoria, _ = ejecutar(f"int x = {constante};\n")
     assert memoria == {'x': valor}
+
+
+def test_incrementos():
+    memoria, pasos = ejecutar(
+        "int x = 5;\n"
+        "x++;\n"
+        "++x;\n"
+        "x--;\n"
+        "--x;\n"
+    )
+    assert memoria == {'x': 5}
+    assert [(p['linea'], p['valor_anterior'], p['valor_nuevo']) for p in pasos[1:]] == [
+        (2, 5, 6), (3, 6, 7), (4, 7, 6), (5, 6, 5)
+    ]

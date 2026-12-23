@@ -5,6 +5,7 @@ from pycparser import c_ast
 from parser.c.validacion import cuerpo_de_main
 
 OPERACIONES = {'+=': ast.Add, '-=': ast.Sub, '*=': ast.Mult}
+INCREMENTOS = {'p++': ast.Add, '++': ast.Add, 'p--': ast.Sub, '--': ast.Sub}
 
 
 def traducir(arbol: c_ast.FileAST) -> ast.Module:
@@ -25,6 +26,10 @@ def _traducir_instruccion(nodo):
             destino = _variable(nodo.lvalue, ast.Store())
             operacion = OPERACIONES[nodo.op]()
             return _ubicar(ast.AugAssign(target=destino, op=operacion, value=_traducir_expresion(nodo.rvalue)), nodo)
+        case c_ast.UnaryOp(op=op) if op in INCREMENTOS:
+            destino = _variable(nodo.expr, ast.Store())
+            uno = _ubicar(ast.Constant(1), nodo)
+            return _ubicar(ast.AugAssign(target=destino, op=INCREMENTOS[op](), value=uno), nodo)
         case _:
             raise NotImplementedError(f'traducir no implementa {type(nodo).__name__}')
 
