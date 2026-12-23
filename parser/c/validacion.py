@@ -11,11 +11,11 @@ COMPARACIONES = ('<', '<=', '>', '>=', '==', '!=')
 def revisar(arbol: c_ast.FileAST):
     """Comprueba que el programa use solo el subconjunto de C admitido."""
     declaradas = set()
-    for instruccion in _cuerpo_de_main(arbol):
+    for instruccion in cuerpo_de_main(arbol):
         _revisar_instruccion(instruccion, declaradas)
 
 
-def _cuerpo_de_main(arbol):
+def cuerpo_de_main(arbol):
     for nodo in arbol.ext:
         if not (isinstance(nodo, c_ast.FuncDef) and nodo.decl.name == 'main'):
             raise NodoNoPermitidoError(
