@@ -1,9 +1,10 @@
 import ast
 
-from pycparser import c_ast
+from pycparser import c_ast, c_generator
 
 from parser.c.validacion import cuerpo_de_main, cuerpo_del_ciclo
 
+GENERADOR = c_generator.CGenerator()
 OPERACIONES = {'+=': ast.Add, '-=': ast.Sub, '*=': ast.Mult}
 INCREMENTOS = {'p++': ast.Add, '++': ast.Add, 'p--': ast.Sub, '--': ast.Sub}
 COMPARACIONES = {'<': ast.Lt, '<=': ast.LtE, '>': ast.Gt, '>=': ast.GtE, '==': ast.Eq, '!=': ast.NotEq}
@@ -16,6 +17,13 @@ def traducir(arbol: c_ast.FileAST) -> ast.Module:
 
 
 def _traducir_instruccion(nodo):
+    traducido = _traducir_nodo(nodo)
+    if not isinstance(nodo, c_ast.While):
+        traducido.texto_original = GENERADOR.visit(nodo)
+    return traducido
+
+
+def _traducir_nodo(nodo):
     match nodo:
         case c_ast.Decl():
             destino = _ubicar(ast.Name(id=nodo.name, ctx=ast.Store()), nodo)
@@ -44,6 +52,7 @@ def _traducir_condicion(nodo: c_ast.BinaryOp):
         ops=[COMPARACIONES[nodo.op]()],
         comparators=[_traducir_expresion(nodo.right)],
     )
+    comparacion.texto_original = GENERADOR.visit(nodo)
     return _ubicar(comparacion, nodo)
 
 

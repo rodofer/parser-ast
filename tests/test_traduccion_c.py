@@ -103,3 +103,17 @@ def test_while_anidado():
     )
     assert memoria == {'i': 2, 'total': 4, 'j': 2}
     assert {p['bloque'] for p in pasos if p['tipo'] == 'evalua'} == {'while_linea4', 'while_linea6'}
+
+
+def test_instruccion_con_texto_de_c():
+    _, pasos = ejecutar(
+        "int x = 5;\n"
+        "x++;\n"
+        "--x;\n"
+        "x += 2;\n"
+        "while (x != 8)\n"
+        "    x++;\n"
+    )
+    assert [p['instruccion'] for p in pasos[:4]] == ['int x = 5', 'x++', '--x', 'x += 2']
+    assert pasos[4]['instruccion'] == 'evaluar x != 8'
+    assert pasos[4]['expresion'] == 'x != 8'
