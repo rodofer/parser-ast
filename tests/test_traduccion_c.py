@@ -54,3 +54,52 @@ def test_incrementos():
     assert [(p['linea'], p['valor_anterior'], p['valor_nuevo']) for p in pasos[1:]] == [
         (2, 5, 6), (3, 6, 7), (4, 7, 6), (5, 6, 5)
     ]
+
+
+def test_while_contador_suma():
+    memoria, pasos = ejecutar(
+        "int contador = 0;\n"
+        "int suma = 0;\n"
+        "while (contador < 3) {\n"
+        "    contador++;\n"
+        "    suma += contador;\n"
+        "}\n"
+    )
+    assert memoria == {'contador': 3, 'suma': 6}
+    evaluaciones = [p for p in pasos if p['tipo'] == 'evalua']
+    assert [(p['linea'], p['iteracion'], p['resultado']) for p in evaluaciones] == [
+        (3, 0, True), (3, 1, True), (3, 2, True), (3, 3, False)
+    ]
+    assert evaluaciones[0]['expresion'] == 'contador < 3'
+    assert evaluaciones[0]['bloque'] == 'while_linea3'
+    assert evaluaciones[0]['depende_de'] == ['contador']
+
+
+@pytest.mark.parametrize('condicion, vueltas', [
+    ('x < 3', 3), ('x <= 3', 4), ('x > 0', 0), ('x >= 1', 0), ('x == 0', 1), ('x != 3', 3),
+])
+def test_while_comparaciones(condicion, vueltas):
+    _, pasos = ejecutar(
+        "int x = 0;\n"
+        f"while ({condicion}) {{\n"
+        "    x++;\n"
+        "}\n"
+    )
+    assert sum(1 for p in pasos if p['tipo'] == 'evalua' and p['resultado']) == vueltas
+
+
+def test_while_anidado():
+    memoria, pasos = ejecutar(
+        "int i = 0;\n"
+        "int total = 0;\n"
+        "int j = 0;\n"
+        "while (i < 2) {\n"
+        "    j = 0;\n"
+        "    while (j < 2)\n"
+        "        j++;\n"
+        "    total += j;\n"
+        "    i++;\n"
+        "}\n"
+    )
+    assert memoria == {'i': 2, 'total': 4, 'j': 2}
+    assert {p['bloque'] for p in pasos if p['tipo'] == 'evalua'} == {'while_linea4', 'while_linea6'}

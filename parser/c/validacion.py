@@ -44,7 +44,7 @@ def _revisar_instruccion(nodo, declaradas, dentro_de_ciclo=False):
             )
         case c_ast.While():
             _revisar_condicion(nodo.cond, declaradas)
-            for instruccion in _cuerpo(nodo.stmt):
+            for instruccion in cuerpo_del_ciclo(nodo.stmt):
                 _revisar_instruccion(instruccion, declaradas, dentro_de_ciclo=True)
         case c_ast.Assignment(op=op, lvalue=c_ast.ID()) if op in ASIGNACIONES:
             _revisar_variable(nodo.lvalue, declaradas)
@@ -75,7 +75,7 @@ def _revisar_declaracion(nodo: c_ast.Decl, declaradas):
     declaradas.add(nodo.name)
 
 
-def _cuerpo(nodo):
+def cuerpo_del_ciclo(nodo):
     if isinstance(nodo, c_ast.Compound):
         return nodo.block_items or []
     return [nodo]

@@ -2,10 +2,11 @@ import ast
 
 from pycparser import c_ast
 
-from parser.c.validacion import cuerpo_de_main
+from parser.c.validacion import cuerpo_de_main, cuerpo_del_ciclo
 
 OPERACIONES = {'+=': ast.Add, '-=': ast.Sub, '*=': ast.Mult}
 INCREMENTOS = {'p++': ast.Add, '++': ast.Add, 'p--': ast.Sub, '--': ast.Sub}
+COMPARACIONES = {'<': ast.Lt, '<=': ast.LtE, '>': ast.Gt, '>=': ast.GtE, '==': ast.Eq, '!=': ast.NotEq}
 
 
 def traducir(arbol: c_ast.FileAST) -> ast.Module:
@@ -26,12 +27,24 @@ def _traducir_instruccion(nodo):
             destino = _variable(nodo.lvalue, ast.Store())
             operacion = OPERACIONES[nodo.op]()
             return _ubicar(ast.AugAssign(target=destino, op=operacion, value=_traducir_expresion(nodo.rvalue)), nodo)
+        case c_ast.While():
+            cuerpo = [_traducir_instruccion(i) for i in cuerpo_del_ciclo(nodo.stmt)]
+            return _ubicar(ast.While(test=_traducir_condicion(nodo.cond), body=cuerpo, orelse=[]), nodo)
         case c_ast.UnaryOp(op=op) if op in INCREMENTOS:
             destino = _variable(nodo.expr, ast.Store())
             uno = _ubicar(ast.Constant(1), nodo)
             return _ubicar(ast.AugAssign(target=destino, op=INCREMENTOS[op](), value=uno), nodo)
         case _:
             raise NotImplementedError(f'traducir no implementa {type(nodo).__name__}')
+
+
+def _traducir_condicion(nodo: c_ast.BinaryOp):
+    comparacion = ast.Compare(
+        left=_traducir_expresion(nodo.left),
+        ops=[COMPARACIONES[nodo.op]()],
+        comparators=[_traducir_expresion(nodo.right)],
+    )
+    return _ubicar(comparacion, nodo)
 
 
 def _traducir_expresion(nodo):
