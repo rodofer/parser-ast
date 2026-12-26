@@ -40,6 +40,11 @@ def evaluar_expresion(nodo: ast.expr, memoria: dict):
             raise NotImplementedError(f"evaluar_expresion no implementa el nodo {type(nodo).__name__}")
 
 
+def texto_de(nodo: ast.AST) -> str:
+    """Texto que muestra la traza: el código original si la traducción lo guardó, si no ast.unparse."""
+    return getattr(nodo, 'texto_original', None) or ast.unparse(nodo)
+
+
 def variables_leidas(expresion: ast.expr):
     nombres = [n for n in ast.walk(expresion) if isinstance(n, ast.Name)]
     nombres.sort(key=lambda n: (n.lineno, n.col_offset))
@@ -58,7 +63,7 @@ def ejecutar_instruccion(nodo: ast.stmt, memoria: dict, pasos: list,
                 'linea': nodo.lineno,
                 'bloque': bloque,
                 'iteracion': iteracion,
-                'instruccion': ast.unparse(nodo),
+                'instruccion': texto_de(nodo),
                 'variable': nombre,
                 'valor_anterior': anterior,
                 'valor_nuevo': memoria[nombre],
@@ -74,7 +79,7 @@ def ejecutar_instruccion(nodo: ast.stmt, memoria: dict, pasos: list,
                 'linea': nodo.lineno,
                 'bloque': bloque,
                 'iteracion': iteracion,
-                'instruccion': ast.unparse(nodo),
+                'instruccion': texto_de(nodo),
                 'variable': nombre,
                 'valor_anterior': anterior,
                 'valor_nuevo': memoria[nombre],
@@ -89,8 +94,8 @@ def ejecutar_instruccion(nodo: ast.stmt, memoria: dict, pasos: list,
                     'linea': nodo.lineno,
                     'bloque': bloque_ciclo,
                     'iteracion': completadas,
-                    'instruccion': f"evaluar {ast.unparse(nodo.test)}",
-                    'expresion': ast.unparse(nodo.test),
+                    'instruccion': f"evaluar {texto_de(nodo.test)}",
+                    'expresion': texto_de(nodo.test),
                     'depende_de': variables_leidas(nodo.test),
                     'resultado': resultado,
                 })

@@ -103,3 +103,11 @@ def test_expresion_no_implementada():
     nodo = ast.parse('contador + 1', mode='eval').body
     with pytest.raises(NotImplementedError, match='BinOp'):
         evaluar_expresion(nodo, {'contador': 0})
+
+
+def test_instruccion_usa_texto_original():
+    nodo = ast.parse('x = 1').body[0]
+    nodo.texto_original = 'int x = 1'
+    pasos = []
+    ejecutar_instruccion(nodo, {}, pasos)
+    assert pasos[0]['instruccion'] == 'int x = 1'
