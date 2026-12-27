@@ -2,7 +2,6 @@ import ast
 
 import pytest
 
-from parser.construccion import leer_archivo, generar_arbol
 from parser.ejecucion import (
     MAX_ITERACIONES,
     LimiteIteracionesError,
@@ -11,24 +10,29 @@ from parser.ejecucion import (
     evaluar_expresion,
 )
 
+CONTADOR_SUMA = (
+    "contador = 0\n"
+    "suma = 0\n"
+    "while contador < 3:\n"
+    "    contador += 1\n"
+    "    suma += contador\n"
+)
+
 
 def test_contador_suma_memoria_final():
-    codigo = leer_archivo('ejemplos/contador_suma.py')
-    arbol = generar_arbol(codigo)
+    arbol = ast.parse(CONTADOR_SUMA)
     memoria, _ = ejecutar_programa(arbol)
     assert memoria == {'contador': 3, 'suma': 6}
 
 
 def test_contador_suma_genera_doce_pasos():
-    codigo = leer_archivo('ejemplos/contador_suma.py')
-    arbol = generar_arbol(codigo)
+    arbol = ast.parse(CONTADOR_SUMA)
     _, pasos = ejecutar_programa(arbol)
     assert len(pasos) == 12
 
 
 def test_ultima_evaluacion_termina_el_ciclo():
-    codigo = leer_archivo('ejemplos/contador_suma.py')
-    arbol = generar_arbol(codigo)
+    arbol = ast.parse(CONTADOR_SUMA)
     _, pasos = ejecutar_programa(arbol)
     ultimo = pasos[-1]
     assert ultimo['tipo'] == 'evalua'
@@ -85,7 +89,7 @@ def test_ciclo_en_limite_termina():
 while x < {MAX_ITERACIONES}:
     x += 1
 """
-    memoria, _ = ejecutar_programa(generar_arbol(codigo))
+    memoria, _ = ejecutar_programa(ast.parse(codigo))
     assert memoria == {'x': MAX_ITERACIONES}
 
 
@@ -94,7 +98,7 @@ def test_ciclo_supera_limite_se_detiene():
 while x < {MAX_ITERACIONES + 1}:
     x += 1
 """
-    arbol = generar_arbol(codigo)
+    arbol = ast.parse(codigo)
     with pytest.raises(LimiteIteracionesError, match='posible ciclo infinito'):
         ejecutar_programa(arbol)
 
