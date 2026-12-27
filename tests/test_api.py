@@ -40,7 +40,8 @@ def test_error_de_sintaxis_devuelve_422():
 
 
 def test_codigo_python_devuelve_422():
-    respuesta = cliente.post('/traza', json={'codigo': leer('ejemplos/contador_suma.py')})
+    codigo = "contador = 0\nwhile contador < 3:\n    contador += 1\n"
+    respuesta = cliente.post('/traza', json={'codigo': codigo})
     assert respuesta.status_code == 422
     assert respuesta.json()['detail']['tipo'] == "ErrorDeSintaxis"
 
