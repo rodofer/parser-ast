@@ -3,9 +3,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from parser.c.construccion import ErrorDeSintaxis
+from parser.c.pipeline import generar_traza
 from parser.ejecucion import LimiteIteracionesError
-from parser.pipeline import generar_traza
-from parser.validacion import NodoNoPermitidoError
+from parser.errores import NodoNoPermitidoError
 
 MAX_LARGO_CODIGO = 5000
 
@@ -35,8 +36,7 @@ def crear_traza(solicitud: SolicitudTraza) -> dict:
         return generar_traza(solicitud.codigo)
     except NodoNoPermitidoError as e:
         raise error_422("NodoNoPermitido", str(e)) from e
-    except SyntaxError as e:
-        mensaje = f"Error de sintaxis en la línea {e.lineno}, columna {e.offset}: {e.msg}"
-        raise error_422("ErrorDeSintaxis", mensaje) from e
+    except ErrorDeSintaxis as e:
+        raise error_422("ErrorDeSintaxis", str(e)) from e
     except LimiteIteracionesError as e:
         raise error_422("LimiteDeIteraciones", str(e)) from e
