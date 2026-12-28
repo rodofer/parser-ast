@@ -39,3 +39,9 @@ def test_error_de_sintaxis_informa_linea():
     codigo = "int contador = 0;\nwhile (contador < 3 {\n    contador++;\n}\n"
     with pytest.raises(ErrorDeSintaxis, match='línea 2'):
         generar_arbol(codigo)
+
+
+def test_error_de_sintaxis_en_espanol():
+    codigo = "int contador = 0;\nwhile (contador < 3 {\n    contador++;\n}\n"
+    with pytest.raises(ErrorDeSintaxis, match='antes de «{»'):
+        generar_arbol(codigo)

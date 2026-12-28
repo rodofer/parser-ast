@@ -37,10 +37,17 @@ def _error_de_sintaxis(detalle: str, envuelto):
     coincidencia = PATRON_UBICACION.match(detalle)
     if not coincidencia:
         return ErrorDeSintaxis(f'Error de sintaxis: {detalle.lstrip(": ")}')
-    linea, columna, resto = int(coincidencia[1]), int(coincidencia[2]), coincidencia[3]
+    linea, columna, resto = int(coincidencia[1]), int(coincidencia[2]), _traducir_detalle(coincidencia[3])
     if envuelto and linea == 1:
         columna -= len(ENVOLTURA)
     return ErrorDeSintaxis(
         f'Error de sintaxis en la línea {linea}, columna {columna}: {resto}',
         linea, columna,
     )
+
+
+def _traducir_detalle(detalle: str):
+    """Traduce el detalle de pycparser: 'before: {' para a ser 'antes de «{»'."""
+    if detalle.startswith('before: '):
+        return f'antes de «{detalle[len("before: "):]}»'
+    return detalle
