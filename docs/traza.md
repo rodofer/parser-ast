@@ -36,7 +36,7 @@ Corresponden a asignaciones (`x = ...`) y asignaciones compuestas (`x += ...`).
 |---|---|
 | `modifica.@type` | `"EstadoDeMemoria"` |
 | `modifica.variable` | Nombre de la variable asignada. |
-| `modifica.ambito` | `"global"`. El subconjunto no admite funciones, y en Python un `while` no crea un ámbito nuevo. |
+| `modifica.ambito` | `"global"`. El subconjunto no admite funciones ni declaraciones dentro del ciclo, así que todas las variables pertenecen a un mismo ámbito. |
 | `modifica.valorAnterior` | Valor antes de la instrucción; `null` si la variable aún no existía. |
 | `modifica.valorNuevo` | Valor después de la instrucción. |
 

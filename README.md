@@ -1,6 +1,6 @@
 # parser-ast
 
-Servicio que genera la traza de ejecución (JSON-LD) del Depurador Visual Interactivo a partir de código Python.
+Servicio que genera la traza de ejecución (JSON-LD) del Depurador Visual Interactivo a partir de código C.
 
 ## Instalación
 
@@ -19,6 +19,21 @@ python -m pytest
 - Integrar solo vía API; no importar módulos internos.
 - Reportar dudas o problemas como issues.
 
+
+## Subconjunto de C admitido
+
+Se acepta un programa completo (`#include`, `int main(void) { ... return 0; }`) o solo un fragmento con las instrucciones. Los números de línea de la traza corresponden al código enviado.
+
+| se admite | ejemplo |
+|---|---|
+| declaración `int` con valor inicial | `int suma = 0;` |
+| asignación | `x = 5;` `x += y;` `x -= 1;` `x *= 2;` |
+| incremento y decremento como instrucción aparte | `x++;` `x--;` |
+| ciclo `while` con una comparación | `<` `<=` `>` `>=` `==` `!=` |
+
+No se admiten: `for`, `do-while`, `if`, `printf` u otras llamadas, otras funciones, variables globales, `int x;` sin valor inicial, declaraciones dentro del ciclo, operaciones como `x = x + 1`, división ni módulo. Las variables deben declararse antes de usarse, y una sola vez.
+
+
 ## API
 
 Levantar el servidor:
@@ -31,7 +46,7 @@ Documentación interactiva: http://127.0.0.1:8000/docs
 
 ### POST /traza
 
-Solicitud: `{"codigo": "<código Python>"}`
+Solicitud: `{"codigo": "<código C>"}`
 
 | situación | HTTP | `detail.tipo` |
 |---|---|---|
