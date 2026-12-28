@@ -234,3 +234,45 @@ def test_variable_declarada_dos_veces():
             "int x = 0;\n"
             "int x = 1;\n"
         ))
+
+
+@pytest.mark.parametrize('codigo, mensaje', [
+    (
+        "int i = 0;\n"
+        "for (i = 0; i < 3; i++) {\n"
+        "}\n",
+        'La instrucción for (línea 2) no está disponible; usa un ciclo while.'
+    ),
+    (
+        "int i = 0;\n"
+        "if (i < 3) {\n"
+        "    i++;\n"
+        "}\n",
+        'La instrucción if (línea 2) no está disponible en estos ejercicios.'
+    ),
+    (
+        'int i = 0;\n'
+        'printf("%d", i);\n',
+        'La llamada a printf (línea 2) no está disponible en estos ejercicios.'
+    ),
+    (
+        "int x = 8;\n"
+        "x /= 2;\n",
+        'La asignación /= (línea 2) no está disponible; usa =, +=, -= o *=.'
+    ),
+    (
+        "int x = 0;\n"
+        "int y = 0;\n"
+        "y = x++;\n",
+        'El incremento o decremento de la línea 3 solo se admite como instrucción aparte, por ejemplo x++;'
+    ),
+    (
+        "int x = 0;\n"
+        "x = x + 1;\n",
+        'La operación + (línea 2) no está disponible en esta parte del código.'
+    ),
+])
+def test_mensajes_para_estudiantes(codigo, mensaje):
+    with pytest.raises(NodoNoPermitidoError) as error:
+        revisar(generar_arbol(codigo))
+    assert str(error.value) == mensaje

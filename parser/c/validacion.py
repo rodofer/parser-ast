@@ -110,6 +110,27 @@ def _revisar_variable(nodo: c_ast.ID, declaradas):
 
 
 def _no_permitido(nodo):
-    raise NodoNoPermitidoError(
-        f'La instrucción {type(nodo).__name__} (línea {nodo.coord.line}) no está permitida.'
-    )
+    linea = nodo.coord.line
+    match nodo:
+        case c_ast.For():
+            mensaje = f'La instrucción for (línea {linea}) no está disponible; usa un ciclo while.'
+        case c_ast.DoWhile():
+            mensaje = f'La instrucción do-while (línea {linea}) no está disponible; usa un ciclo while.'
+        case c_ast.If():
+            mensaje = f'La instrucción if (línea {linea}) no está disponible en estos ejercicios.'
+        case c_ast.FuncCall(name=c_ast.ID(name=nombre)):
+            mensaje = f'La llamada a {nombre} (línea {linea}) no está disponible en estos ejercicios.'
+        case c_ast.Return():
+            mensaje = f'return (línea {linea}) solo se admite como return 0; al final de main.'
+        case c_ast.Assignment(op=op):
+            mensaje = f'La asignación {op} (línea {linea}) no está disponible; usa =, +=, -= o *=.'
+        case c_ast.UnaryOp(op=op) if op in INCREMENTOS:
+            mensaje = (f'El incremento o decremento de la línea {linea} solo se admite '
+                       f'como instrucción aparte, por ejemplo x++;')
+        case c_ast.BinaryOp(op=op):
+            mensaje = f'La operación {op} (línea {linea}) no está disponible en esta parte del código.'
+        case c_ast.EmptyStatement():
+            mensaje = f'Hay un punto y coma sobrante (línea {linea}).'
+        case _:
+            mensaje = f'Esta instrucción (línea {linea}) no está disponible en estos ejercicios.'
+    raise NodoNoPermitidoError(mensaje)
